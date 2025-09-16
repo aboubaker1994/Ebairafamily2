@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة بيت أبعيرة</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 15px 0;
+            text-align: center;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            position: relative;
+        }
+        
+        .login-container {
+            width: 300px;
+            margin: 100px auto;
+            padding: 20px;
+            background-color: white;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        
+        .main-content {
+            display: none;
+        }
+        
+        .tabs {
+            display: flex;
+            background-color: #f1f1f1;
+            overflow: hidden;
+            border-radius: 5px 5px 0 0;
+        }
+        
+        .tab-button {
+            background-color: inherit;
+            border: none;
+            outline: none;
+            cursor: pointer;
+            padding: 14px 16px;
+            transition: 0.3s;
+            font-size: 17px;
+            flex: 1;
+        }
+        
+        .tab-button:hover {
+            background-color: #ddd;
+        }
+        
+        .tab-button.active {
+            background-color: #2c3e50;
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-top: none;
+            border-radius: 0 0 5px 5px;
+            background-color: white;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        form {
+            margin-bottom: 20px;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        
+        button {
+            background-color: #2c3e50;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        
+        button:hover {
+            background-color: #1a252f;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        table, th, td {
+            border: 1px solid #ddd;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: right;
+        }
+        
+        th {
+            background-color: #2c3e50;
+            color: white;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        
+        .print-btn {
+            background-color: #27ae60;
+        }
+        
+        .exception-btn {
+            background-color: #e74c3c;
+        }
+        
+        .payment-btn {
+            background-color: #3498db;
+        }
+        
+        .change-password-btn {
+            background-color: #9b59b6;
+        }
+        
+        .action-btn {
+            padding: 5px 10px;
+            font-size: 14px;
+        }
+        
+        .edit-btn {
+            background-color: #f39c12;
+        }
+        
+        .delete-btn {
+            background-color: #e74c3c;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 10% auto;
+            padding: 20px;
+            width: 50%;
+            border-radius: 5px;
+            position: relative;
+        }
+        
+        .close {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        .multi-select {
+            height: 150px;
+            overflow-y: auto;
+        }
+        
+        .payment-summary {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+        }
+        
+        .summary-item {
+            text-align: center;
+        }
+        
+        .summary-value {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+        
+        .fee-item {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        
+        .fee-actions {
+            margin-top: 10px;
+        }
+        
+        .error-message {
+            color: red;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .success-message {
+            color: green;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .password-info {
+            margin-top: 15px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .data-management {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f0f8ff;
+            border-radius: 5px;
+            border: 1px solid #b3d9ff;
+        }
+        
+        .backup-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .backup-btn {
+            background-color: #17a2b8;
+        }
+        
+        .restore-btn {
+            background-color: #6c757d;
+        }
+        
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .print-section, .print-section * {
+                visibility: visible;
+            }
+            .print-section {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background-color: white;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-title {
+                text-align: center;
+                font-size: 24px;
+                margin-bottom: 20px;
+                font-weight: bold;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container" id="loginSection">
+        <h2>تسجيل الدخول</h2>
+        <form id="loginForm">
+            <input type="text" id="username" placeholder="اسم المستخدم" required>
+            <input type="password" id="password" placeholder="كلمة المرور" required>
+            <div class="error-message" id="loginError">اسم المستخدم أو كلمة المرور غير صحيحة</div>
+            <button type="submit">دخول</button>
+        </form>
+        <div class="password-info">
+            <strong>بيانات الدخول الافتراضية:</strong><br>
+            اسم المستخدم: <code>admin</code><br>
+            كلمة المرور: <code>porker</code>
+        </div>
+    </div>
+
+    <div class="main-content" id="mainContent">
+        <header>
+            <h1>نظام إدارة بيت أبعيرة</h1>
+            <div style="position: absolute; left: 20px; top: 15px;">
+                <button onclick="showChangePasswordModal()" class="change-password-btn">تغيير كلمة المرور</button>
+                <button onclick="logout()" style="margin-left: 10px;">تسجيل الخروج</button>
+            </div>
+        </header>
+
+        <div class="container">
+            <div class="tabs">
+                <button class="tab-button active" onclick="openTab(event, 'addData')">إضافة بيانات</button>
+                <button class="tab-button" onclick="openTab(event, 'reports')">الكشوفات</button>
+                <button class="tab-button" onclick="openTab(event, 'feesManagement')">إدارة الرسوم</button>
+                <button class="tab-button" onclick="openTab(event, 'treasury')">الخزينة</button>
+                <button class="tab-button" onclick="openTab(event, 'backup')">النسخ الاحتياطي</button>
+            </div>
+
+            <div id="addData" class="tab-content active">
+                <h2>إضافة بيانات جديدة</h2>
+                <form id="addPersonForm">
+                    <input type="text" id="personName" placeholder="الاسم الكامل" required>
+                    <input type="number" id="birthYear" placeholder="سنة الميلاد" min="1900" max="2100" required>
+                    <button type="submit">إضافة</button>
+                </form>
+                
+                <h3>الأشخاص المسجلين</h3>
+                <table id="personsTable">
+                    <thead>
+                        <tr>
+                            <th>الاسم</th>
+                            <th>سنة الميلاد</th>
+                            <th>العمر</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- سيتم ملء هذا الجدول بالبيانات -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="reports" class="tab-content">
+                <h2>كشوفات الأسماء</h2>
+                <div class="no-print">
+                    <button onclick="printReport('all')" class="print-btn">طباعة الكشف الكامل</button>
+                    <button onclick="printReport('above15')" class="print-btn">طباعة من فوق 15 عام</button>
+                    <button onclick="printReport('below15')" class="print-btn">طباعة من تحت 15 عام</button>
+                    <button onclick="printReport('exceptions')" class="print-btn">طباعة المستثنيين</button>
+                    <button onclick="printReport('above15WithExceptions')" class="print-btn">طباعة المستحقين</button>
+                    <button onclick="printReport('turning15')" class="print-btn">طباعة من يصل سن 15 عام</button>
+                    <button onclick="showExceptionModal()" class="exception-btn">إضافة استثناء</button>
+                </div>
+                
+                <div id="reportResults" class="print-section">
+                    <!-- سيتم عرض البيانات هنا -->
+                </div>
+            </div>
+
+            <div id="feesManagement" class="tab-content">
+                <h2>إدارة الرسوم والمطالبات</h2>
+                <form id="addFeeForm" class="no-print">
+                    <input type="text" id="feeName" placeholder="اسم المطالبة" required>
+                    <input type="number" id="feeAmount" placeholder="قيمة المطالبة" required>
+                    <textarea id="feeDescription" placeholder="شرح عن المطالبة" rows="3"></textarea>
+                    <button type="submit">إنشاء المطالبة للمستحقين فقط</button>
+                </form>
+                
+                <h3>المطالبات الحالية</h3>
+                <div id="feesList" class="no-print">
+                    <!-- سيتم عرض المطالبات هنا -->
+                </div>
+                
+                <h3>تسديد مدفوعات</h3>
+                <form id="addPaymentForm" class="no-print">
+                    <select id="paymentPerson" multiple class="multi-select" required>
+                        <option value="all">جميع المستحقين</option>
+                    </select>
+                    <small>اضغط على Ctrl لاختيار أكثر من شخص</small>
+                    <select id="paymentFee" required>
+                        <option value="">اختر المطالبة</option>
+                    </select>
+                    <input type="number" id="paymentAmount" placeholder="المبلغ المدفوع" required>
+                    <input type="date" id="paymentDate" required>
+                    <button type="submit">تسجيل السداد</button>
+                </form>
+                
+                <div id="paymentReports" class="print-section">
+                    <!-- سيتم عرض تقارير المدفوعات هنا -->
+                </div>
+            </div>
+
+            <div id="treasury" class="tab-content">
+                <h2>الخزينة</h2>
+                <div id="treasurySummary" class="no-print">
+                    <h3>إجمالي الإيرادات: <span id="totalRevenue">0</span> دينار</h3>
+                </div>
+                
+                <h3>كشوف الحسابات</h3>
+                <div class="no-print">
+                    <button onclick="printAccountStatement('all')" class="print-btn">كشف حساب شامل</button>
+                    <select id="personSelect">
+                        <option value="">اختر شخص لعرض كشف حسابه</option>
+                    </select>
+                    <button onclick="printAccountStatement('person')" class="print-btn">كشف حساب للشخص</button>
+                    <select id="feeSelect">
+                        <option value="">اختر مطالبة لعرض كشفها</option>
+                    </select>
+                    <button onclick="printAccountStatement('fee')" class="print-btn">كشف حساب للمطالبة</button>
+                    <button onclick="printAccountStatement('unpaid')" class="print-btn">كشف غير المسددين</button>
+                </div>
+                
+                <div id="accountStatement" class="print-section">
+                    <!-- سيتم عرض كشف الحساب هنا -->
+                </div>
+            </div>
+
+            <div id="backup" class="tab-content">
+                <h2>النسخ الاحتياطي والاستعادة</h2>
+                <div class="data-management">
+                    <p>لحفظ بياناتك بشكل آمن، يمكنك عمل نسخة احتياطية من جميع البيانات وتحميلها على جهازك.</p>
+                    <div class="backup-buttons">
+                        <button onclick="exportData()" class="backup-btn">تصدير جميع البيانات</button>
+                        <button onclick="importData()" class="restore-btn">استيراد البيانات</button>
+                        <button onclick="clearAllData()" class="delete-btn">حذف جميع البيانات</button>
+                    </div>
+                    <input type="file" id="importFile" accept=".json" style="display: none;" onchange="handleFileImport(this.files)">
+                    <div id="backupStatus" style="margin-top: 10px;"></div>
+                </div>
+
+                <h3>إحصائيات البيانات الحالية</h3>
+                <table>
+                    <tr>
+                        <th>نوع البيانات</th>
+                        <th>عدد السجلات</th>
+                    </tr>
+                    <tr>
+                        <td>عدد الأشخاص</td>
+                        <td id="statsPersons">0</td>
+                    </tr>
+                    <tr>
+                        <td>عدد المطالبات</td>
+                        <td id="statsFees">0</td>
+                    </tr>
+                    <tr>
+                        <td>عدد المدفوعات</td>
+                        <td id="statsPayments">0</td>
+                    </tr>
+                    <tr>
+                        <td>عدد الاستثناءات</td>
+                        <td id="statsExceptions">0</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة الاستثناء -->
+    <div id="exceptionModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeExceptionModal()">&times;</span>
+            <h3>إضافة استثناء</h3>
+            <select id="exceptionPerson">
+                <option value="">اختر الشخص</option>
+            </select>
+            <textarea id="exceptionReason" placeholder="سبب الاستثناء"></textarea>
+            <button onclick="addException()">إضافة استثناء</button>
+            <button onclick="closeExceptionModal()">إلغاء</button>
+        </div>
+    </div>
+
+    <!-- نافذة تعديل الشخص -->
+    <div id="editPersonModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeEditModal()">&times;</span>
+            <h3>تعديل بيانات الشخص</h3>
+            <input type="hidden" id="editPersonId">
+            <input type="text" id="editPersonName" placeholder="الاسم الكامل" required>
+            <input type="number" id="editBirthYear" placeholder="سنة الميلاد" min="1900" max="2100" required>
+            <button onclick="updatePerson()">تحديث البيانات</button>
+            <button onclick="closeEditModal()">إلغاء</button>
+        </div>
+    </div>
+
+    <!-- نافذة تغيير كلمة المرور -->
+    <div id="changePasswordModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeChangePasswordModal()">&times;</span>
+            <h3>تغيير كلمة المرور</h3>
+            <form id="changePasswordForm">
+                <input type="password" id="currentPassword" placeholder="كلمة المرور الحالية" required>
+                <input type="password" id="newPassword" placeholder="كلمة المرور الجديدة" required>
+                <input type="password" id="confirmPassword" placeholder="تأكيد كلمة المرور الجديدة" required>
+                <div class="error-message" id="passwordError"></div>
+                <div class="success-message" id="passwordSuccess"></div>
+                <button type="submit">تغيير كلمة المرور</button>
+                <button type="button" onclick="closeChangePasswordModal()">إلغاء</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // بيانات التخزين المحلي
+        let persons = JSON.parse(localStorage.getItem('persons')) || [];
+        let fees = JSON.parse(localStorage.getItem('fees')) || [];
+        let payments = JSON.parse(localStorage.getItem('payments')) || [];
+        let exceptions = JSON.parse(localStorage.getItem('exceptions')) || [];
+        
+        // بيانات تسجيل الدخول - تم التعديل لجعل كلمة المرور الافتراضية porker
+        let validUsername = localStorage.getItem('username') || "admin";
+        let validPassword = localStorage.getItem('password') || "porker";
+
+        // التحقق من حالة تسجيل الدخول السابقة
+        function checkLoginStatus() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+            if (isLoggedIn === 'true') {
+                document.getElementById('loginSection').style.display = 'none';
+                document.getElementById('mainContent').style.display = 'block';
+                loadAllData();
+            }
+        }
+
+        // تسجيل الدخول
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorElement = document.getElementById('loginError');
+            
+            if (username === validUsername && password === validPassword) {
+                // حفظ حالة تسجيل الدخول
+                localStorage.setItem('isLoggedIn', 'true');
+                
+                document.getElementById('loginSection').style.display = 'none';
+                document.getElementById('mainContent').style.display = 'block';
+                errorElement.style.display = 'none';
+                loadAllData();
+            } else {
+                errorElement.style.display = 'block';
+            }
+        });
+
+        // تسجيل الخروج
+        function logout() {
+            if (confirm('هل تريد تسجيل الخروج؟')) {
+                localStorage.setItem('isLoggedIn', 'false');
+                document.getElementById('loginSection').style.display = 'block';
+                document.getElementById('mainContent').style.display = 'none';
+                document.getElementById('loginForm').reset();
+            }
+        }
+
+        // فتح نافذة تغيير كلمة المرور
+        function showChangePasswordModal() {
+            document.getElementById('changePasswordModal').style.display = 'block';
+            document.getElementById('passwordError').style.display = 'none';
+            document.getElementById('passwordSuccess').style.display = 'none';
+            document.getElementById('changePasswordForm').reset();
+        }
+
+        // إغلاق نافذة تغيير كلمة المرور
+        function closeChangePasswordModal() {
+            document.getElementById('changePasswordModal').style.display = 'none';
+        }
+
+        // تغيير كلمة المرور
+        document.getElementById('changePasswordForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const errorElement = document.getElementById('passwordError');
+            const successElement = document.getElementById('passwordSuccess');
+            
+            errorElement.style.display = 'none';
+            successElement.style.display = 'none';
+            
+            // التحقق من كلمة المرور الحالية
+            if (currentPassword !== validPassword) {
+                errorElement.textContent = 'كلمة المرور الحالية غير صحيحة';
+                errorElement.style.display = 'block';
+                return;
+            }
+            
+            // التحقق من تطابق كلمة المرور الجديدة
+            if (newPassword !== confirmPassword) {
+                errorElement.textContent = 'كلمة المرور الجديدة غير متطابقة';
+                errorElement.style.display = 'block';
+                return;
+            }
+            
+            // التحقق من طول كلمة المرور
+            if (newPassword.length < 4) {
+                errorElement.textContent = 'كلمة المرور يجب أن تكون على الأقل 4 أحرف';
+                errorElement.style.display = 'block';
+                return;
+            }
+            
+            // تغيير كلمة المرور
+            validPassword = newPassword;
+            localStorage.setItem('password', newPassword);
+            
+            successElement.textContent = 'تم تغيير كلمة المرور بنجاح';
+            successElement.style.display = 'block';
+            
+            // إعادة تعيين النموذج بعد ثواني
+            setTimeout(() => {
+                closeChangePasswordModal();
+                alert('تم تغيير كلمة المرور بنجاح. سيتم تسجيل خروجك لأسباب أمنية.');
+                logout();
+            }, 2000);
+        });
+
+        // فتح التبويبات
+        function openTab(evt, tabName) {
+            const tabcontent = document.getElementsByClassName("tab-content");
+            for (let i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].classList.remove("active");
+            }
+            
+            const tabbuttons = document.getElementsByClassName("tab-button");
+            for (let i = 0; i < tabbuttons.length; i++) {
+                tabbuttons[i].classList.remove("active");
+            }
+            
+            document.getElementById(tabName).classList.add("active");
+            evt.currentTarget.classList.add("active");
+            
+            if (tabName === 'reports') {
+                displayReports('all');
+            } else if (tabName === 'backup') {
+                updateBackupStats();
+            }
+        }
+
+        // إضافة شخص جديد
+        document.getElementById('addPersonForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('personName').value;
+            const birthYear = document.getElementById('birthYear').value;
+            
+            const newPerson = {
+                id: Date.now(),
+                name: name,
+                birthYear: parseInt(birthYear)
+            };
+            
+            persons.push(newPerson);
+            localStorage.setItem('persons', JSON.stringify(persons));
+            
+            alert('تم إضافة الشخص بنجاح');
+            document.getElementById('addPersonForm').reset();
+            loadAllData();
+        });
+
+        // تحميل جميع البيانات
+        function loadAllData() {
+            updatePersonsDropdown();
+            updateFeesDropdown();
+            displayPersonsTable();
+            displayReports('all');
+            displayFees();
+            displayTreasury();
+            updateBackupStats();
+        }
+
+        // عرض جدول الأشخاص
+        function displayPersonsTable() {
+            const tbody = document.querySelector('#personsTable tbody');
+            tbody.innerHTML = '';
+            
+            // فرز الأشخاص من الأكبر إلى الأصغر سناً
+            const sortedPersons = [...persons].sort((a, b) => a.birthYear - b.birthYear);
+            
+            sortedPersons.forEach(person => {
+                const age = calculateAge(person.birthYear);
+                const row = document.createElement('tr');
+                
+                row.innerHTML = `
+                    <td>${person.name}</td>
+                    <td>${person.birthYear}</td>
+                    <td>${age} سنة</td>
+                    <td>
+                        <button class="action-btn edit-btn" onclick="openEditModal(${person.id})">تعديل</button>
+                        <button class="action-btn delete-btn" onclick="deletePerson(${person.id})">حذف</button>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        // فتح نافذة التعديل
+        function openEditModal(personId) {
+            const person = persons.find(p => p.id === personId);
+            if (person) {
+                document.getElementById('editPersonId').value = person.id;
+                document.getElementById('editPersonName').value = person.name;
+                document.getElementById('editBirthYear').value = person.birthYear;
+                document.getElementById('editPersonModal').style.display = 'block';
+            }
+        }
+
+        // إغلاق نافذة التعديل
+        function closeEditModal() {
+            document.getElementById('editPersonModal').style.display = 'none';
+        }
+
+        // تحديث بيانات الشخص
+        function updatePerson() {
+            const personId = parseInt(document.getElementById('editPersonId').value);
+            const name = document.getElementById('editPersonName').value;
+            const birthYear = parseInt(document.getElementById('editBirthYear').value);
+            
+            const index = persons.findIndex(p => p.id === personId);
+            if (index !== -1) {
+                persons[index].name = name;
+                persons[index].birthYear = birthYear;
+                localStorage.setItem('persons', JSON.stringify(persons));
+                alert('تم تحديث بيانات الشخص بنجاح');
+                closeEditModal();
+                loadAllData();
+            }
+        }
+
+        // حذف الشخص
+        function deletePerson(personId) {
+            if (confirm('هل أنت متأكد من حذف هذا الشخص؟')) {
+                persons = persons.filter(p => p.id !== personId);
+                localStorage.setItem('persons', JSON.stringify(persons));
+                loadAllData();
+            }
+        }
+
+        // حساب العمر
+        function calculateAge(birthYear) {
+            const currentYear = new Date().getFullYear();
+            return currentYear - birthYear;
+        }
+
+        // الحصول على الأشخاص المستحقين (15 عام وما فوق + المستثنيين)
+        function getEligiblePersons() {
+            return persons.filter(person => {
+                const age = calculateAge(person.birthYear);
+                const isException = exceptions.some(e => e.personId === person.id);
+                // تم التعديل هنا ليشمل الأشخاص الذين أعمارهم 15 عاماً
+                return age >= 15 || isException;
+            });
+        }
+
+        // فرز الأشخاص من الأكبر إلى الأصغر سناً
+        function sortPersonsByAgeDesc(personsList) {
+            return [...personsList].sort((a, b) => a.birthYear - b.birthYear);
+        }
+
+        // تحديث قوائم الاختيار للأشخاص
+        function updatePersonsDropdown() {
+            const paymentPerson = document.getElementById('paymentPerson');
+            const exceptionPerson = document.getElementById('exceptionPerson');
+            const personSelect = document.getElementById('personSelect');
+            
+            // مسح القوائم الحالية
+            paymentPerson.innerHTML = '<option value="all">جميع المستحقين</option>';
+            exceptionPerson.innerHTML = '<option value="">اختر الشخص</option>';
+            personSelect.innerHTML = '<option value="">اختر شخص لعرض كشف حسابه</option>';
+            
+            // إضافة الأشخاص للقوائم (مرتبين من الأكبر إلى الأصغر)
+            const sortedPersons = sortPersonsByAgeDesc(persons);
+            
+            sortedPersons.forEach(person => {
+                const age = calculateAge(person.birthYear);
+                
+                // قائمة المدفوعات (المستحقين فقط) - تم التعديل ليشمل 15 عاماً
+                if (age >= 15 || exceptions.some(e => e.personId === person.id)) {
+                    const paymentOption = document.createElement('option');
+                    paymentOption.value = person.id;
+                    paymentOption.textContent = `${person.name} (${age} سنة)`;
+                    paymentPerson.appendChild(paymentOption);
+                }
+                
+                // قائمة الاستثناءات
+                const exceptionOption = document.createElement('option');
+                exceptionOption.value = person.id;
+                exceptionOption.textContent = `${person.name} (${age} سنة)`;
+                exceptionPerson.appendChild(exceptionOption);
+                
+                // قائمة كشف الحساب
+                const accountOption = document.createElement('option');
+                accountOption.value = person.id;
+                accountOption.textContent = `${person.name} (${age} سنة)`;
+                personSelect.appendChild(accountOption);
+            });
+        }
+
+        // تحديث قوائم الاختيار للمطالبات
+        function updateFeesDropdown() {
+            const paymentFee = document.getElementById('paymentFee');
+            const feeSelect = document.getElementById('feeSelect');
+            
+            // مسح القوائم الحالية
+            paymentFee.innerHTML = '<option value="">اختر المطالبة</option>';
+            feeSelect.innerHTML = '<option value="">اختر مطالبة لعرض كشفها</option>';
+            
+            // إضافة المطالبات للقوائم
+            fees.forEach(fee => {
+                const paymentOption = document.createElement('option');
+                paymentOption.value = fee.id;
+                paymentOption.textContent = `${fee.name} - ${fee.amount} دينار`;
+                paymentFee.appendChild(paymentOption);
+                
+                const feeOption = document.createElement('option');
+                feeOption.value = fee.id;
+                feeOption.textContent = `${fee.name} - ${fee.amount} دينار`;
+                feeSelect.appendChild(feeOption);
+            });
+        }
+
+        // عرض التقارير
+        function displayReports(type) {
+            const reportResults = document.getElementById('reportResults');
+            let filteredPersons = [];
+            let reportTitle = '';
+            
+            switch(type) {
+                case 'all':
+                    filteredPersons = persons;
+                    reportTitle = 'كشف بأسماء بيت أبعيرة - الكشف الكامل';
+                    break;
+                case 'above15':
+                    filteredPersons = persons.filter(p => calculateAge(p.birthYear) > 15);
+                    reportTitle = 'كشف بأسماء بيت أبعيرة - فوق 15 عام';
+                    break;
+                case 'below15':
+                    filteredPersons = persons.filter(p => calculateAge(p.birthYear) < 15);
+                    reportTitle = 'كشف بأسماء بيت أبعيرة - تحت 15 عام';
+                    break;
+                case 'exceptions':
+                    filteredPersons = persons.filter(p => exceptions.some(e => e.personId === p.id));
+                    reportTitle = 'كشف بأسماء بيت أبعيرة - المستثنيين';
+                    break;
+                case 'above15WithExceptions':
+                    // تم التعديل هنا ليشمل الأشخاص الذين أعمارهم 15 عاماً
+                    filteredPersons = getEligiblePersons();
+                    reportTitle = 'كشف بأسماء بيت أبعيرة - المستحقين (15 عاماً فما فوق + المستثنيين)';
+                    break;
+                case 'turning15':
+                    const currentYear = new Date().getFullYear();
+                    filteredPersons = persons.filter(p => (currentYear - p.birthYear) === 15);
+                    reportTitle = 'كشف بأسماء بيت أبعيرة - من يصل سن 15 عام هذا العام';
+                    break;
+                default:
+                    filteredPersons = persons;
+                    reportTitle = 'كشف بأسماء بيت أبعيرة';
+            }
+            
+            // فرز الأشخاص من الأكبر إلى الأصغر سناً للطباعة
+            const sortedPersons = sortPersonsByAgeDesc(filteredPersons);
+            
+            let html = `
+                <div class="print-title">${reportTitle}</div>
+                <p>تاريخ الطباعة: ${new Date().toLocaleDateString()}</p>
+                <p>عدد الأفراد: ${sortedPersons.length}</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>م</th>
+                            <th>الاسم</th>
+                            <th>سنة الميلاد</th>
+                            <th>العمر</th>
+                            <th>حالة الاستثناء</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            sortedPersons.forEach((person, index) => {
+                const age = calculateAge(person.birthYear);
+                const isException = exceptions.some(e => e.personId === person.id);
+                const exceptionReason = isException ? exceptions.find(e => e.personId === person.id).reason : '';
+                
+                html += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${person.name}</td>
+                        <td>${person.birthYear}</td>
+                        <td>${age} سنة</td>
+                        <td>${isException ? 'مستثنى - ' + exceptionReason : '-'}</td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                    </tbody>
+                </table>
+            `;
+            
+            reportResults.innerHTML = html;
+        }
+
+        // طباعة التقرير
+        function printReport(type) {
+            displayReports(type);
+            window.print();
+        }
+
+        // فتح نافذة الاستثناء
+        function showExceptionModal() {
+            document.getElementById('exceptionModal').style.display = 'block';
+        }
+
+        // إغلاق نافذة الاستثناء
+        function closeExceptionModal() {
+            document.getElementById('exceptionModal').style.display = 'none';
+        }
+
+        // إضافة استثناء
+        function addException() {
+            const personId = parseInt(document.getElementById('exceptionPerson').value);
+            const reason = document.getElementById('exceptionReason').value;
+            
+            if (!personId) {
+                alert('يرجى اختيار شخص');
+                return;
+            }
+            
+            if (exceptions.some(e => e.personId === personId)) {
+                alert('هذا الشخص مستثنى بالفعل');
+                return;
+            }
+            
+            const newException = {
+                id: Date.now(),
+                personId: personId,
+                reason: reason,
+                date: new Date().toLocaleDateString()
+            };
+            
+            exceptions.push(newException);
+            localStorage.setItem('exceptions', JSON.stringify(exceptions));
+            
+            alert('تم إضافة الاستثناء بنجاح');
+            document.getElementById('exceptionReason').value = '';
+            closeExceptionModal();
+            loadAllData();
+        }
+
+        // إضافة مطالبة جديدة للمستحقين فقط
+        document.getElementById('addFeeForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('feeName').value;
+            const amount = parseFloat(document.getElementById('feeAmount').value);
+            const description = document.getElementById('feeDescription').value;
+            
+            const newFee = {
+                id: Date.now(),
+                name: name,
+                amount: amount,
+                description: description,
+                date: new Date().toLocaleDateString(),
+                forEligibleOnly: true
+            };
+            
+            fees.push(newFee);
+            localStorage.setItem('fees', JSON.stringify(fees));
+            
+            alert('تم إنشاء المطالبة للمستحقين فقط بنجاح');
+            document.getElementById('addFeeForm').reset();
+            loadAllData();
+        });
+
+        // عرض المطالبات مع زر الحذف
+        function displayFees() {
+            const feesList = document.getElementById('feesList');
+            feesList.innerHTML = '';
+            
+            if (fees.length === 0) {
+                feesList.innerHTML = '<p>لا توجد مطالبات حالية</p>';
+                return;
+            }
+            
+            fees.forEach(fee => {
+                const feeDiv = document.createElement('div');
+                feeDiv.className = 'fee-item';
+                feeDiv.innerHTML = `
+                    <h4>${fee.name} - ${fee.amount} دينار</h4>
+                    <p>${fee.description || 'لا يوجد وصف'}</p>
+                    <small>تاريخ الإنشاء: ${fee.date}</small>
+                    <br>
+                    <small>${fee.forEligibleOnly ? 'تشمل المستحقين فقط' : 'تشمل الجميع'}</small>
+                    <div class="fee-actions">
+                        <button class="action-btn delete-btn" onclick="deleteFee(${fee.id})">حذف المطالبة</button>
+                    </div>
+                `;
+                feesList.appendChild(feeDiv);
+            });
+        }
+
+        // حذف المطالبة
+        function deleteFee(feeId) {
+            if (confirm('هل أنت متأكد من حذف هذه المطالبة؟ سيتم حذف جميع المدفوعات المرتبطة بها.')) {
+                // حذف المطالبة
+                fees = fees.filter(f => f.id !== feeId);
+                
+                // حذف المدفوعات المرتبطة بهذه المطالبة
+                payments = payments.filter(p => p.feeId !== feeId);
+                
+                // حفظ التغييرات في localStorage
+                localStorage.setItem('fees', JSON.stringify(fees));
+                localStorage.setItem('payments', JSON.stringify(payments));
+                
+                alert('تم حذف المطالبة بنجاح');
+                loadAllData();
+            }
+        }
+
+        // إضافة مدفوعات
+        document.getElementById('addPaymentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const selectedOptions = Array.from(document.getElementById('paymentPerson').selectedOptions);
+            const feeId = parseInt(document.getElementById('paymentFee').value);
+            const amount = parseFloat(document.getElementById('paymentAmount').value);
+            const date = document.getElementById('paymentDate').value;
+            
+            if (!feeId || !amount || !date) {
+                alert('يرجى ملء جميع الحقول');
+                return;
+            }
+            
+            let paidPersons = [];
+            
+            if (selectedOptions.length === 1 && selectedOptions[0].value === 'all') {
+                // دفع لجميع المستحقين
+                paidPersons = getEligiblePersons();
+            } else {
+                // دفع للأشخاص المحددين
+                paidPersons = persons.filter(p => 
+                    selectedOptions.some(sp => parseInt(sp.value) === p.id)
+                );
+            }
+            
+            paidPersons.forEach(person => {
+                const newPayment = {
+                    id: Date.now(),
+                    personId: person.id,
+                    feeId: feeId,
+                    amount: amount,
+                    date: date
+                };
+                
+                payments.push(newPayment);
+            });
+            
+            localStorage.setItem('payments', JSON.stringify(payments));
+            
+            alert(`تم تسديد المبلغ لـ ${paidPersons.length} شخص`);
+            document.getElementById('addPaymentForm').reset();
+            loadAllData();
+        });
+
+        // عرض بيانات الخزينة
+        function displayTreasury() {
+            const totalRevenue = payments.reduce((sum, payment) => sum + payment.amount, 0);
+            document.getElementById('totalRevenue').textContent = totalRevenue.toFixed(2);
+        }
+
+        // طباعة كشف الحساب
+        function printAccountStatement(type) {
+            const accountStatement = document.getElementById('accountStatement');
+            let html = '';
+            
+            switch(type) {
+                case 'all':
+                    html = generateAllAccountStatement();
+                    break;
+                case 'person':
+                    const personId = parseInt(document.getElementById('personSelect').value);
+                    if (!personId) {
+                        alert('يرجى اختيار شخص');
+                        return;
+                    }
+                    html = generatePersonAccountStatement(personId);
+                    break;
+                case 'fee':
+                    const feeId = parseInt(document.getElementById('feeSelect').value);
+                    if (!feeId) {
+                        alert('يرجى اختيار مطالبة');
+                        return;
+                    }
+                    html = generateFeeAccountStatement(feeId);
+                    break;
+                case 'unpaid':
+                    html = generateUnpaidAccountStatement();
+                    break;
+                default:
+                    html = generateAllAccountStatement();
+            }
+            
+            accountStatement.innerHTML = html;
+            window.print();
+        }
+
+        // إنشاء كشف حساب شامل
+        function generateAllAccountStatement() {
+            let html = `
+                <div class="print-title">كشف بأسماء بيت أبعيرة - كشف حساب شامل</div>
+                <p>تاريخ الطباعة: ${new Date().toLocaleDateString()}</p>
+            `;
+            
+            // فرز الأشخاص من الأكبر إلى الأصغر سناً
+            const sortedPersons = sortPersonsByAgeDesc(persons);
+            
+            sortedPersons.forEach(person => {
+                html += generatePersonAccountHTML(person);
+            });
+            
+            return html;
+        }
+
+        // إنشاء كشف حساب للشخص
+        function generatePersonAccountStatement(personId) {
+            const person = persons.find(p => p.id === personId);
+            if (!person) return '<p>لم يتم العثور على الشخص</p>';
+            
+            return `
+                <div class="print-title">كشف بأسماء بيت أبعيرة - كشف حساب للشخص</div>
+                <p>تاريخ الطباعة: ${new Date().toLocaleDateString()}</p>
+                ${generatePersonAccountHTML(person)}
+            `;
+        }
+
+        // إنشاء كشف حساب للمطالبة
+        function generateFeeAccountStatement(feeId) {
+            const fee = fees.find(f => f.id === feeId);
+            if (!fee) return '<p>لم يتم العثور على المطالبة</p>';
+            
+            let html = `
+                <div class="print-title">كشف بأسماء بيت أبعيرة - كشف حساب للمطالبة</div>
+                <p>تاريخ الطباعة: ${new Date().toLocaleDateString()}</p>
+                <h3>المطالبة: ${fee.name}</h3>
+                <p>قيمة المطالبة: ${fee.amount} دينار</p>
+                <p>الوصف: ${fee.description || 'لا يوجد وصف'}</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>م</th>
+                            <th>الاسم</th>
+                            <th>المبلغ المدفوع</th>
+                            <th>تاريخ السداد</th>
+                            <th>الباقي</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            let totalPaid = 0;
+            const eligiblePersons = sortPersonsByAgeDesc(getEligiblePersons());
+            
+            eligiblePersons.forEach((person, index) => {
+                const personPayments = payments.filter(p => 
+                    p.personId === person.id && p.feeId === feeId
+                );
+                
+                const paidAmount = personPayments.reduce((sum, payment) => sum + payment.amount, 0);
+                totalPaid += paidAmount;
+                const remaining = fee.amount - paidAmount;
+                
+                html += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${person.name}</td>
+                        <td>${paidAmount.toFixed(2)}</td>
+                        <td>${personPayments.length > 0 ? personPayments[0].date : '-'}</td>
+                        <td>${remaining.toFixed(2)}</td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                    </tbody>
+                </table>
+                <p>إجمالي المدفوعات: ${totalPaid.toFixed(2)} دينار</p>
+                <p>إجمالي المتبقي: ${(fee.amount * eligiblePersons.length - totalPaid).toFixed(2)} دينار</p>
+            `;
+            
+            return html;
+        }
+
+        // إنشاء كشف غير المسددين
+        function generateUnpaidAccountStatement() {
+            let html = `
+                <div class="print-title">كشف بأسماء بيت أبعيرة - كشف غير المسددين</div>
+                <p>تاريخ الطباعة: ${new Date().toLocaleDateString()}</p>
+            `;
+            
+            fees.forEach(fee => {
+                html += `<h3>المطالبة: ${fee.name}</h3>`;
+                
+                const unpaidPersons = sortPersonsByAgeDesc(getEligiblePersons().filter(person => {
+                    const paidAmount = payments
+                        .filter(p => p.personId === person.id && p.feeId === fee.id)
+                        .reduce((sum, payment) => sum + payment.amount, 0);
+                    
+                    return paidAmount < fee.amount;
+                }));
+                
+                if (unpaidPersons.length === 0) {
+                    html += '<p>جميع المستحقين سددوا هذه المطالبة</p>';
+                } else {
+                    html += `
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>م</th>
+                                    <th>الاسم</th>
+                                    <th>المبلغ المدفوع</th>
+                                    <th>الباقي</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                    `;
+                    
+                    unpaidPersons.forEach((person, index) => {
+                        const paidAmount = payments
+                            .filter(p => p.personId === person.id && p.feeId === fee.id)
+                            .reduce((sum, payment) => sum + payment.amount, 0);
+                        
+                        const remaining = fee.amount - paidAmount;
+                        
+                        html += `
+                            <tr>
+                                <td>${index + 1}</td>
+                                <td>${person.name}</td>
+                                <td>${paidAmount.toFixed(2)}</td>
+                                <td>${remaining.toFixed(2)}</td>
+                            </tr>
+                        `;
+                    });
+                    
+                    html += `
+                            </tbody>
+                        </table>
+                    `;
+                }
+            });
+            
+            return html;
+        }
+
+        // إنشاء HTML لكشف حساب الشخص
+        function generatePersonAccountHTML(person) {
+            let html = `
+                <h3>${person.name} - ${calculateAge(person.birthYear)} سنة</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>المطالبة</th>
+                            <th>قيمة المطالبة</th>
+                            <th>المبلغ المدفوع</th>
+                            <th>تاريخ السداد</th>
+                            <th>الباقي</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            let totalFees = 0;
+            let totalPaid = 0;
+            
+            fees.forEach(fee => {
+                const personPayments = payments.filter(p => 
+                    p.personId === person.id && p.feeId === fee.id
+                );
+                
+                const paidAmount = personPayments.reduce((sum, payment) => sum + payment.amount, 0);
+                const remaining = fee.amount - paidAmount;
+                
+                totalFees += fee.amount;
+                totalPaid += paidAmount;
+                
+                html += `
+                    <tr>
+                        <td>${fee.name}</td>
+                        <td>${fee.amount.toFixed(2)}</td>
+                        <td>${paidAmount.toFixed(2)}</td>
+                        <td>${personPayments.length > 0 ? personPayments[0].date : '-'}</td>
+                        <td>${remaining.toFixed(2)}</td>
+                    </tr>
+                `;
+            });
+            
+            const totalRemaining = totalFees - totalPaid;
+            
+            html += `
+                    </tbody>
+                </table>
+                <div class="payment-summary">
+                    <div class="summary-item">
+                        <div class="summary-label">إجمالي المطالبات</div>
+                        <div class="summary-value">${totalFees.toFixed(2)} دينار</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">إجمالي المدفوعات</div>
+                        <div class="summary-value">${totalPaid.toFixed(2)} دينار</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">إجمالي الباقي</div>
+                        <div class="summary-value">${totalRemaining.toFixed(2)} دينار</div>
+                    </div>
+                </div>
+            `;
+            
+            return html;
+        }
+
+        // تصدير البيانات
+        function exportData() {
+            const data = {
+                persons: persons,
+                fees: fees,
+                payments: payments,
+                exceptions: exceptions,
+                username: validUsername,
+                password: validPassword
+            };
+            
+            const dataStr = JSON.stringify(data, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `بيت_أبعيرة_نسخة_احتياطية_${new Date().toISOString().slice(0,10)}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            document.getElementById('backupStatus').innerHTML = '<div class="success-message" style="display:block">تم تصدير البيانات بنجاح</div>';
+        }
+
+        // استيراد البيانات
+        function importData() {
+            document.getElementById('importFile').click();
+        }
+
+        // معالجة استيراد الملف
+        function handleFileImport(files) {
+            if (files.length === 0) return;
+            
+            const file = files[0];
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    
+                    if (confirm('هل أنت متأكد من استيراد البيانات؟ سيتم استبدال جميع البيانات الحالية.')) {
+                        persons = data.persons || [];
+                        fees = data.fees || [];
+                        payments = data.payments || [];
+                        exceptions = data.exceptions || [];
+                        
+                        if (data.username) validUsername = data.username;
+                        if (data.password) validPassword = data.password;
+                        
+                        // حفظ في localStorage
+                        localStorage.setItem('persons', JSON.stringify(persons));
+                        localStorage.setItem('fees', JSON.stringify(fees));
+                        localStorage.setItem('payments', JSON.stringify(payments));
+                        localStorage.setItem('exceptions', JSON.stringify(exceptions));
+                        localStorage.setItem('username', validUsername);
+                        localStorage.setItem('password', validPassword);
+                        
+                        document.getElementById('backupStatus').innerHTML = '<div class="success-message" style="display:block">تم استيراد البيانات بنجاح</div>';
+                        loadAllData();
+                    }
+                } catch (error) {
+                    document.getElementById('backupStatus').innerHTML = '<div class="error-message" style="display:block">خطأ في تنسيق الملف</div>';
+                }
+            };
+            
+            reader.readAsText(file);
+        }
+
+        // تحديث إحصائيات النسخ الاحتياطي
+        function updateBackupStats() {
+            document.getElementById('statsPersons').textContent = persons.length;
+            document.getElementById('statsFees').textContent = fees.length;
+            document.getElementById('statsPayments').textContent = payments.length;
+            document.getElementById('statsExceptions').textContent = exceptions.length;
+        }
+
+        // حذف جميع البيانات
+        function clearAllData() {
+            if (confirm('هل أنت متأكد من حذف جميع البيانات؟ لا يمكن التراجع عن هذا الإجراء.')) {
+                persons = [];
+                fees = [];
+                payments = [];
+                exceptions = [];
+                
+                localStorage.removeItem('persons');
+                localStorage.removeItem('fees');
+                localStorage.removeItem('payments');
+                localStorage.removeItem('exceptions');
+                
+                document.getElementById('backupStatus').innerHTML = '<div class="success-message" style="display:block">تم حذف جميع البيانات</div>';
+                loadAllData();
+            }
+        }
+
+        // التحقق من حالة التسجيل عند تحميل الصفحة
+        window.onload = function() {
+            checkLoginStatus();
+        };
+    </script>
+</body>
+</html>
